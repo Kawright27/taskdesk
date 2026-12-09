@@ -19,6 +19,7 @@ import { NEW_TODO, TODOS_EVENT } from "./Todos.tsx";
 import { record, undoable } from "./undo.ts";
 import { t as tr } from "./i18n.ts";
 import { isTyping } from "./typing.ts";
+import { agoText } from "./ago.ts";
 
 /** After an undo: every list of to-dos loads again (this page, the sidebar). */
 const reloadTodos = () => void window.dispatchEvent(new Event(TODOS_EVENT));
@@ -1355,7 +1356,7 @@ function Detail({
           <ol className="is-activity" aria-label="Activity">
             {[...i.activity].reverse().map((a, k) => (
               <li key={k}>
-                <b>{nameOf(a.by)}</b> {a.text} <span>{ago(a.at)}</span>
+                <b>{nameOf(a.by)}</b> {a.text} <span>{agoText(a.at, Date.now(), { daysFrom: 24, days: "date" })}</span>
               </li>
             ))}
           </ol>
@@ -1374,14 +1375,6 @@ function Prop({ label, children, wrap }: { label: string; children: ReactNode; w
   );
 }
 
-function ago(at: number): string {
-  const s = Math.round((Date.now() - at) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-  const d = new Date(at);
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-}
 
 /** Groups: rename, colour, key, shared with the team or only me, remove. A panel on the page, no dialog. */
 function GroupsPanel({ data, multi, onClose, onReload, flash }: { data: IssueList; multi: boolean; onClose: () => void; onReload: () => void; flash: (m: string, o?: { undo?: boolean }) => void }) {
